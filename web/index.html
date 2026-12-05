@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Toolkit</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1d2430; --muted:#6b7280; --line:#e3e6eb;
+    --brand:#0b3d5c; --brand-2:#145a85; --ok:#1d7a46; --warn:#9a6700; --err:#b42318;
+    --ok-bg:#e8f5ee; --warn-bg:#fff6e0; --err-bg:#fdecea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:18px}
+  header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  header .sp{flex:1}
+  header select{font:inherit;padding:6px 8px;border-radius:6px;border:0}
+  .folder{font-size:12px;opacity:.85;max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+  main{max-width:1240px;margin:22px auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  .card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  .num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;
+       font-size:12px;align-items:center;justify-content:center}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+  input[type=text],input[type=date],textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #cfd4dc;border-radius:7px;background:#fff}
+  input:focus,textarea:focus{outline:2px solid #9cc3e0;border-color:var(--brand-2)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .money{position:relative}.money input{padding-left:22px;text-align:right}
+  .money:before{content:"$";position:absolute;left:10px;top:30px;color:var(--muted)}
+  button{font:inherit;cursor:pointer;border-radius:7px;padding:7px 12px;border:1px solid #cfd4dc;background:#fff}
+  button.primary{background:var(--brand);color:#fff;border-color:var(--brand);padding:11px 18px;font-weight:600;width:100%;font-size:15px}
+  button.primary:disabled{background:#9aa7b3;border-color:#9aa7b3;cursor:not-allowed}
+  button.link{border:0;background:none;color:var(--brand-2);padding:2px 4px}
+  .subs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .subcard{border:1px solid var(--line);border-radius:9px;padding:12px}
+  .subcard h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+  .badge{font-size:11px;padding:2px 7px;border-radius:10px;font-weight:600}
+  .b-none{background:#eef0f3;color:var(--muted)} .b-bill{background:var(--ok-bg);color:var(--ok)}
+  .drop{border:1.5px dashed #b9c2cd;border-radius:8px;padding:14px;text-align:center;color:var(--muted);font-size:12.5px;cursor:pointer;margin-bottom:10px}
+  .drop.over{background:#eef6fc;border-color:var(--brand-2)}
+  .file{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 0;border-bottom:1px solid #f0f1f4}
+  .file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file select{font-size:11.5px;padding:2px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .sec{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;margin-bottom:12px}
+  .sec .n{font-weight:700;color:var(--brand);padding-top:2px}
+  .sec .t{font-weight:600}
+  .sec textarea{grid-column:2;min-height:38px;resize:vertical;font-size:13px}
+  .lock{grid-column:2;font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:11.5px}
+  tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+  td.due{font-weight:700;color:var(--brand)}
+  .msgs{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .m{padding:7px 10px;border-radius:7px;font-size:12.5px}
+  .m.error{background:var(--err-bg);color:var(--err)} .m.warn{background:var(--warn-bg);color:var(--warn)}
+  .m.note{background:#eef2f6;color:#3d4a59}
+  .sticky{position:sticky;top:18px;align-self:start}
+  .result{border-left:4px solid var(--ok)}
+  .result ul{padding-left:18px;margin:6px 0;font-size:12.5px}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row button{flex:1}
+  .meta{font-size:12px;color:var(--muted)}
+  .setup{max-width:640px;margin:60px auto}
+  .busy{opacity:.6;pointer-events:none}
+  .chip{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;vertical-align:middle}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.draft{background:var(--warn-bg);color:var(--warn)}
+  .chip.past{background:#eef0f3;color:var(--muted)} .chip.open{background:#eef2f6;color:#3d4a59}
+  button.approve{background:var(--ok);border-color:var(--ok)}
+  .modal{position:fixed;inset:0;background:rgba(15,23,35,.45);display:flex;align-items:flex-start;justify-content:center;padding:50px 20px;z-index:10;overflow:auto}
+  .modal[hidden]{display:none}
+  .mbox{background:#fff;border-radius:12px;max-width:820px;width:100%;padding:20px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .mhead{display:flex;justify-content:space-between;align-items:center}
+  .mhead h2{margin:0;font-size:16px}
+  table.hist td,table.hist th{text-align:left;padding:8px 6px}
+  .mbox h3{font-size:13.5px;margin:16px 0 6px}
+  .hsec{font-size:12.5px;margin-bottom:6px} .hsec ul{margin:2px 0 6px;padding-left:22px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d2430;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:20}
+  .toast[hidden]{display:none}
+  .saved{font-size:11.5px;color:var(--muted);text-align:right;margin-top:6px;min-height:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Invoice Toolkit</h1>
+  <select id="project"></select>
+  <span class="folder" id="folderLabel"></span>
+  <span class="sp"></span>
+  <button id="history">Invoices ▾</button>
+  <button id="changeFolder">Change folder</button>
+</header>
+
+<div id="setup" class="card setup" hidden>
+  <h2>Choose the project folder</h2>
+  <p class="sub">Pick the folder that holds <b>Invoice 1</b>, <b>Invoice 2</b>, … for this project. This is asked once per laptop.</p>
+  <div style="display:flex;gap:8px">
+    <input type="text" id="folderInput" placeholder="/Users/you/…/My Project Invoices">
+    <button id="browse">Browse…</button>
+    <button id="saveFolder">Use folder</button>
+  </div>
+  <div class="msgs" id="setupMsg"></div>
+</div>
+
+<main id="app" hidden>
+  <div class="col">
+    <section class="card">
+      <h2><span class="num">1</span> Invoice <span id="invNo"></span> <span id="status"></span></h2>
+      <p class="sub" id="prevSrc"></p>
+      <div class="grid">
+        <div><label>Invoice date</label><input type="date" id="date"></div>
+        <div><label>Period from</label><input type="date" id="pfrom"></div>
+        <div><label>Period to</label><input type="date" id="pto"></div>
+        <div class="money"><label id="primeLabel">Due this invoice</label><input type="text" id="prime" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span> Sub invoices</h2>
+      <p class="sub">Drop each sub's <b>invoice</b> and <b>progress report</b> (PDF). Leave empty if the sub isn't billing this period, and its row shows "-". Both files are added to the end of the combined invoice.</p>
+      <div class="subs" id="subs"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span> Progress report</h2>
+      <p class="sub">One bullet per line. These start as last invoice's bullets, so edit them for this period. A section left empty prints <b>N/A</b>.</p>
+      <div id="sections"></div>
+    </section>
+  </div>
+
+  <div class="col sticky">
+    <section class="card">
+      <h2>Summary preview</h2>
+      <p class="sub">Same numbers as page 1 of the invoice.</p>
+      <table id="summary"></table>
+      <div class="msgs" id="msgs"></div>
+      <div class="saved" id="saved"></div>
+      <button class="primary" id="build" style="margin-top:10px">Generate Invoice</button>
+    </section>
+    <section class="card result" id="result" hidden></section>
+  </div>
+</main>
+
+<div id="modal" class="modal" hidden><div class="mbox" id="modalBody"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = v => Math.abs(v) < 0.005 ? "-" : "$" + v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+let S = null, PID = null, timer = null, fieldsFor = null;
+
+async function api(path, body, method){
+  const r = await fetch(path, body instanceof FormData ? {method:"POST", body}
+      : body ? {method:method||"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(()=>({error:"Server error"}));
+  if (!r.ok && j.error) throw new Error(j.error);
+  return j;
+}
+
+async function init(){
+  const ps = await api("/api/projects");
+  $("#project").innerHTML = ps.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  PID = localStorage.getItem("pid") && ps.some(p=>p.id===localStorage.getItem("pid")) ? localStorage.getItem("pid") : ps[0].id;
+  $("#project").value = PID;
+  load();
+}
+$("#project").onchange = e => { PID = e.target.value; localStorage.setItem("pid", PID); load(); };
+$("#changeFolder").onclick = () => showSetup(true);
+
+async function load(){
+  render(await api("/api/state?project=" + PID));
+}
+
+function showSetup(on){
+  $("#setup").hidden = !on; $("#app").hidden = on;
+  if (on && S) $("#folderInput").value = S.folder || "";
+}
+$("#browse").onclick = async () => { const r = await api("/api/browse", {project:PID}); if (r.folder) $("#folderInput").value = r.folder; };
+$("#saveFolder").onclick = async () => {
+  try { render(await api("/api/folder", {project:PID, folder:$("#folderInput").value})); }
+  catch(e){ $("#setupMsg").innerHTML = `<div class="m error">${e.message}</div>`; }
+};
+
+function render(s){
+  S = s;
+  $("#folderLabel").textContent = s.folder || "";
+  if (!s.ready){ showSetup(true); $("#setupMsg").innerHTML = `<div class="m note">${s.message}</div>`; return; }
+  showSetup(false);
+  const d = s.draft;
+  $("#invNo").textContent = s.n;
+  $("#primeLabel").textContent = `${s.parts.find(q=>!q.sub).short} due this invoice`;
+
+  $("#prevSrc").textContent = `Previous billings come from ${s.prev_src}.`;
+  if (fieldsFor !== `${PID}:${s.n}`) {          // only when a project/invoice is (re)loaded
+    fieldsFor = `${PID}:${s.n}`;
+    for (const [id,key] of [["#date","date"],["#pfrom","period_from"],["#pto","period_to"],["#prime","prime_due"]])
+      $(id).value = d[key] || "";
+  } else collect();
+  renderSubs(); renderSections(); renderPreview(s.preview); renderDraftCard();
+  const before = JSON.stringify([d.date,d.period_from,d.period_to,d.prime_due]);
+  setTimeout(() => { collect();                // pick up values the browser restored on its own
+    if (before !== JSON.stringify([S.draft.date,S.draft.period_from,S.draft.period_to,S.draft.prime_due])) save(true); }, 300);
+}
+
+function renderSubs(){
+  const box = $("#subs");
+  const parts = S.parts.filter(p => p.sub);
+  box.innerHTML = parts.map(p => {
+    const files = S.subs[p.key] || [];
+    const det = files.find(f => f.role==="invoice" && f.detected_total);
+    const billing = files.length > 0;
+    return `<div class="subcard" data-key="${p.key}">
+      <h3>${p.short} <span class="badge ${billing?"b-bill":"b-none"}">${billing?"billing":"no billing (-)"}</span></h3>
+      <div class="drop" data-key="${p.key}">Drop PDFs here or <u>choose files</u><input type="file" accept="application/pdf" multiple hidden></div>
+      ${files.map(f => `<div class="file">
+          <span class="nm" title="${f.name}">${f.name}</span>
+          <select data-name="${f.name}"><option value="invoice" ${f.role==="invoice"?"selected":""}>Invoice</option>
+            <option value="report" ${f.role==="report"?"selected":""}>Progress report</option></select>
+          <span class="meta">${f.pages}p</span>
+          <button class="link" data-view="${f.name}">view</button>
+          <button class="link" data-del="${f.name}">✕</button></div>`).join("")}
+      <div class="money" style="margin-top:10px"><label>Invoice total billed to ${S.parts.find(q=>!q.sub).short}</label>
+        <input type="text" class="subamt" inputmode="decimal" value="${S.draft.sub_amounts?.[p.key] ?? ""}" placeholder="${det ? det.detected_total.toFixed(2) : "0.00"}"></div>
+      <div class="hint">${det ? `Read from the PDF: <b>${fmt(det.detected_total)}</b>. Leave blank to use it.`
+          : files.length ? "Scanned PDF: open it with <b>view</b> and type the total." : ""}</div>
+    </div>`;}).join("");
+
+  box.querySelectorAll(".subcard").forEach(card => {
+    const key = card.dataset.key, drop = card.querySelector(".drop"), inp = drop.querySelector("input");
+    drop.onclick = () => inp.click();
+    inp.onchange = () => upload(key, inp.files);
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+    drop.ondragleave = () => drop.classList.remove("over");
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); upload(key, e.dataTransfer.files); };
+    card.querySelectorAll("select").forEach(sel => sel.onchange = () => {
+      S.draft.roles = S.draft.roles || {}; S.draft.roles[key] = S.draft.roles[key] || {};
+      S.draft.roles[key][sel.dataset.name] = sel.value; save(true);
+    });
+    card.querySelectorAll("[data-view]").forEach(b => b.onclick = () =>
+      window.open(`/api/file?project=${PID}&path=${encodeURIComponent("_Next Invoice/" + sub(key) + "/" + b.dataset.view)}`));
+    card.querySelectorAll("[data-del]").forEach(b => b.onclick = async () =>
+      render(await api("/api/remove", {project:PID, part:key, name:b.dataset.del})));
+    card.querySelector(".subamt").oninput = e => {
+      S.draft.sub_amounts = S.draft.sub_amounts || {}; S.draft.sub_amounts[key] = e.target.value; save();
+    };
+  });
+}
+const shortOf = r => (S.parts.find(p => p.key === r.key || p.label === r.label) || {short: r.label}).short;
+const sub = key => S.parts.find(p => p.key===key).inbox;
+
+async function upload(key, files){
+  collect(); clearTimeout(timer);
+  await api("/api/draft", {project:PID, draft:S.draft});     // keep what was typed before uploading
+  const fd = new FormData(); fd.append("project", PID); fd.append("part", key);
+  for (const f of files) fd.append("files", f);
+  try { render(await api("/api/upload", fd)); } catch(e){ alert(e.message); }
+}
+
+function renderSections(){
+  const box = $("#sections");
+  if (box.dataset.n == S.n && box.children.length) return;   // don't clobber typing
+  box.dataset.n = S.n;
+  box.innerHTML = S.sections.map((name,i) => `<div class="sec">
+      <div class="n">${i+1}.</div><div class="t">${name}</div>
+      ${i===0 ? `<div class="lock">a. Invoice ${String(S.n).padStart(2,"0")}. <i>(added automatically)</i></div>` : ""}
+      <textarea data-sec="${name}" rows="${Math.max(2,(S.draft.items[name]||[]).length)}" placeholder="N/A">${(S.draft.items[name]||[]).join("\n")}</textarea>
+    </div>`).join("");
+  box.querySelectorAll("textarea").forEach(t => t.oninput = () => {
+    S.draft.items[t.dataset.sec] = t.value.split("\n").map(x=>x.replace(/^\s*[-•]\s*/,"").trim()).filter(Boolean);
+    t.rows = Math.max(2, t.value.split("\n").length); save();
+  });
+}
+
+function renderPreview(p){
+  const rows = p.rows.map(r => `<tr><td>${shortOf(r)}</td><td>${fmt(r.previous)}</td>
+      <td class="due">${fmt(r.due)}</td><td>${fmt(r.earned)}</td><td>${r.pct.toFixed(2)}%</td></tr>`).join("");
+  const t = p.totals;
+  $("#summary").innerHTML = `<tr><th>Part</th><th>Previous</th><th>Due this</th><th>Earned</th><th>%</th></tr>${rows}
+    <tr class="tot"><td>Total</td><td>${fmt(t.prev)}</td><td class="due">${fmt(t.due)}</td><td>${fmt(t.earned)}</td><td>${t.pct.toFixed(2)}%</td></tr>`;
+  $("#msgs").innerHTML = [...p.errors.map(x=>["error",x]), ...p.warns.map(x=>["warn",x]), ...p.notes.map(x=>["note",x])]
+      .map(([c,x]) => `<div class="m ${c}">${x}</div>`).join("");
+  $("#build").disabled = p.errors.length > 0;
+}
+
+function collect(){
+  S.draft.date = $("#date").value; S.draft.period_from = $("#pfrom").value;
+  S.draft.period_to = $("#pto").value; S.draft.prime_due = $("#prime").value;
+}
+["#date","#pfrom","#pto","#prime"].forEach(id => {
+  $(id).setAttribute("autocomplete","off");
+  $(id).addEventListener("input", () => save());
+  $(id).addEventListener("change", () => save());
+});
+window.addEventListener("pageshow", () => { if (S && S.ready) save(true); });
+
+function save(now){
+  clearTimeout(timer);
+  $("#saved").textContent = "Saving…";
+  timer = setTimeout(async () => {
+    collect();
+    const s = await api("/api/draft", {project:PID, draft:S.draft});
+    S.subs = s.subs; S.n = s.n; S.prev_src = s.prev_src;
+    renderPreview(s.preview);
+    if (now) renderSubs();
+    $("#saved").textContent = "Draft saved " + new Date().toLocaleTimeString();
+  }, now ? 0 : 450);
+}
+
+let lastBuild = null;   // details of the most recent Generate, shown on the draft card
+
+function renderDraftCard(){
+  const box = $("#result");
+  const pd = S.pending;
+  $("#build").textContent = pd ? `Regenerate Invoice ${S.n}` : "Generate Invoice";
+  $("#status").innerHTML = pd ? `<span class="chip draft">Draft · not approved</span>` : `<span class="chip open">Not generated yet</span>`;
+  if (!pd){ if (!box.dataset.error) box.hidden = true; return; }
+  const b = lastBuild && lastBuild.n === S.n ? lastBuild : null;
+  box.hidden = false; box.dataset.error = ""; box.style.borderLeftColor = "var(--warn)";
+  box.innerHTML = `<h2>Invoice ${S.n} draft is ready to review</h2>
+    <p class="meta">Generated ${pd.generated_at ? new Date(pd.generated_at).toLocaleString() : ""} · ${pd.pages} pages${b ? " · made with " + b.backend : ""}</p>
+    ${b ? `<p class="meta">Invoice date <b>${b.dates.invoice}</b> · Period <b>${b.dates.period}</b> (checked in the sheet and report)</p>` : ""}
+    ${b ? (b.warns||[]).map(x=>`<div class="m warn">${x}</div>`).join("") : ""}
+    <div class="row"><button id="openPdf">Open PDF</button><button id="reveal">Show in folder</button></div>
+    <p class="meta" style="margin:12px 0 6px">Something wrong? Fix it in the form and click <b>Regenerate</b>. The draft is replaced.</p>
+    <button class="primary approve" id="approve">✓ Approve Invoice ${S.n}</button>
+    <p class="meta" style="margin-top:6px">After approving, the toolkit moves on to Invoice ${S.n + 1}.</p>`;
+  $("#openPdf").onclick = () => api("/api/open", {project:PID, path:pd.final});
+  $("#reveal").onclick = () => api("/api/open", {project:PID, path:pd.final, reveal:true});
+  $("#approve").onclick = async () => {
+    if (!confirm(`Approve Invoice ${S.n}?\n\nIt becomes final and the base for the next invoice's previous billings. The form then moves on to Invoice ${S.n + 1}.\n\n(If you need to change it later, open Invoices ▸ Invoice ${S.n} ▸ Reopen.)`)) return;
+    try { const r = await api("/api/approve", {project:PID}); fieldsFor = null; $("#sections").dataset.n = "";
+          lastBuild = null; render(r); toast(`Invoice ${r.approved} approved. Now on Invoice ${r.n}.`); }
+    catch(e){ alert(e.message); }
+  };
+}
+
+$("#build").onclick = async () => {
+  collect();
+  const btn = $("#build"); btn.disabled = true; btn.textContent = "Generating… (Excel/Word are working)";
+  document.querySelector("main").classList.add("busy");
+  const box = $("#result");
+  try {
+    const r = await api("/api/build", {project:PID, draft:S.draft});
+    if (!r.ok){
+      box.hidden = false; box.dataset.error = "1"; box.style.borderLeftColor = "var(--err)";
+      box.innerHTML = `<h2>Not generated</h2>` + (r.errors||[]).map(x=>`<div class="m error">${x}</div>`).join("");
+    } else {
+      lastBuild = {...r, n: S.n};
+      box.dataset.error = "";
+      await load();
+    }
+  } catch(e){ alert(e.message); }
+  document.querySelector("main").classList.remove("busy");
+  btn.disabled = false;
+  renderDraftCard();
+  save(true);
+};
+
+/* ---------------- Invoices list ---------------- */
+function closeModal(){ $("#modal").hidden = true; }
+$("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+$("#history").onclick = openHistory;
+
+const chip = st => ({approved:`<span class="chip ok">Approved</span>`, draft:`<span class="chip draft">Draft</span>`,
+                     past:`<span class="chip past">Before toolkit</span>`})[st];
+
+async function openHistory(){
+  const list = await api("/api/history?project=" + PID);
+  $("#modal").hidden = false;
+  $("#modalBody").innerHTML = `<div class="mhead"><h2>Invoices: ${S.name}</h2><button class="link" onclick="closeModal()">Close ✕</button></div>
+    <table class="hist"><tr><th>No.</th><th>Status</th><th>Period</th><th>Invoice date</th><th>Due</th><th></th></tr>
+    ${list.map(x => `<tr><td><b>${x.n}</b></td><td>${chip(x.status)}</td><td>${x.period || "—"}</td><td>${x.date || "—"}</td>
+       <td>${x.rows ? fmt(x.due_total) : "—"}</td><td><button data-n="${x.n}">View</button></td></tr>`).join("")}</table>`;
+  $("#modalBody").querySelectorAll("[data-n]").forEach(b => b.onclick = () => showInvoice(list.find(x => x.n == b.dataset.n), list));
+}
+
+function showInvoice(x, list){
+  const rows = x.rows ? `<table><tr><th>Part</th><th>Previous</th><th>Due this</th><th>Earned</th><th>%</th></tr>
+      ${x.rows.map(r=>`<tr><td>${shortOf(r)}</td><td>${fmt(r.previous)}</td><td class="due">${fmt(r.due)}</td>
+        <td>${fmt(r.earned)}</td><td>${r.fee ? (r.earned/r.fee*100).toFixed(2) : "0.00"}%</td></tr>`).join("")}
+      <tr class="tot"><td>Total</td><td></td><td class="due">${fmt(x.due_total)}</td><td></td><td></td></tr></table>`
+      : `<p class="meta">This invoice only exists as a PDF, so its numbers can't be shown here. Open the PDF.</p>`;
+  const items = x.items ? `<h3>Progress report</h3>${S.sections.map((s,i)=>`<div class="hsec"><b>${i+1}. ${s}</b>
+      <ul>${((i===0?[`Invoice ${String(x.n).padStart(2,"0")}.`]:[]).concat(x.items[s]||[])).map(b=>`<li>${b}</li>`).join("") || "<li>N/A</li>"}</ul></div>`).join("")}` : "";
+  const subs = x.sub_files ? Object.entries(x.sub_files).filter(([k,v])=>v.length)
+      .map(([k,v])=>`<li>${S.parts.find(p=>p.key===k).inbox}: ${v.join(", ")}</li>`).join("") : "";
+  let action = "";
+  if (x.latest && x.status !== "draft")
+    action = `<button id="reopen">Reopen Invoice ${x.n} for changes</button>
+      <p class="meta">Its inputs and sub PDFs come back into the form as a draft. Regenerate, then approve again.</p>`;
+  else if (x.status === "draft")
+    action = `<p class="meta">This is the current draft. Edit it in the form, then regenerate or approve.</p>`;
+  else
+    action = `<p class="meta">View only. Only the latest invoice can be reopened, because each invoice's previous billings come from the one before it.</p>`;
+  $("#modalBody").innerHTML = `<div class="mhead"><button class="link" id="back">‹ All invoices</button><button class="link" onclick="closeModal()">Close ✕</button></div>
+    <h2 style="margin-top:6px">Invoice ${x.n} ${chip(x.status)}</h2>
+    <p class="meta">Period <b>${x.period || "—"}</b> · Invoice date <b>${x.date || "—"}</b>${x.approved_at ? " · approved " + new Date(x.approved_at).toLocaleString() : ""}</p>
+    ${rows}
+    ${subs ? `<h3>Sub files attached</h3><ul>${subs}</ul>` : ""}
+    ${items}
+    <div class="row">${x.final ? `<button id="hOpen">Open PDF</button><button id="hReveal">Show in folder</button>` : ""}</div>
+    <div style="margin-top:12px">${action}</div>`;
+  $("#back").onclick = openHistory;
+  if (x.final){ $("#hOpen").onclick = () => api("/api/open",{project:PID,path:x.final});
+                $("#hReveal").onclick = () => api("/api/open",{project:PID,path:x.final,reveal:true}); }
+  if ($("#reopen")) $("#reopen").onclick = async () => {
+    if (S.pending){ alert(`Invoice ${S.n} is a draft that hasn't been approved. Approve it first, or keep working on it.`); return; }
+    if (!confirm(`Reopen Invoice ${x.n}?\n\nIt goes back to draft. The form switches to Invoice ${x.n} with its saved inputs, and any unfinished entries for Invoice ${S.n} are replaced.`)) return;
+    try { const r = await api("/api/reopen", {project:PID}); closeModal(); fieldsFor = null; $("#sections").dataset.n = "";
+          lastBuild = null; render(r); toast(r.message); }
+    catch(e){ alert(e.message); }
+  };
+}
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 6000);
+}
+
+init();
+</script>
+</body>
+</html>

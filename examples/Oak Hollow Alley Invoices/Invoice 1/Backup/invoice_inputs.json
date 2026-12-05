@@ -1,0 +1,38 @@
+{
+  "date": "2026-02-06",
+  "items": {
+    "Environmental": [],
+    "Landscape Architecture/Hardscape/Irrigation": [],
+    "Lighting": [],
+    "Project Management": [
+      "Project kickoff meeting with the client.",
+      "Internal project progress meetings."
+    ],
+    "Public Involvement": [],
+    "Roadway & Drainage": [
+      "Collected record drawings and as-builts.",
+      "Field review of alley conditions."
+    ],
+    "Signing and Pavement Marking": [],
+    "Utilities": [
+      "Sent utility notification letters."
+    ]
+  },
+  "n": 1,
+  "period_from": "2026-01-03",
+  "period_to": "2026-01-30",
+  "prime_due": "21640.00",
+  "roles": {},
+  "sub_amounts": {
+    "survey": "7450.00"
+  },
+  "sub_files": {
+    "survey": [
+      "Sub A Invoice A-1042.pdf",
+      "Sub A Progress Report Jan.pdf"
+    ]
+  },
+  "approved": true,
+  "generated_at": "2026-12-04T21:54:01",
+  "approved_at": "2026-12-04T21:54:01"
+}

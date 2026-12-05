@@ -1,0 +1,36 @@
+{
+  "date": "2026-03-06",
+  "items": {
+    "Environmental": [],
+    "Landscape Architecture/Hardscape/Irrigation": [],
+    "Lighting": [],
+    "Project Management": [
+      "Bi-weekly progress meetings with the client.",
+      "Internal project progress meetings."
+    ],
+    "Public Involvement": [],
+    "Roadway & Drainage": [
+      "Started 30% roadway plans and typical sections.",
+      "Drainage basin delineation."
+    ],
+    "Signing and Pavement Marking": [],
+    "Utilities": [
+      "Received utility responses; compiling conflict matrix."
+    ]
+  },
+  "n": 2,
+  "period_from": "2026-01-31",
+  "period_to": "2026-02-27",
+  "prime_due": "18925.50",
+  "roles": {},
+  "sub_amounts": {},
+  "sub_files": {
+    "geotech": [
+      "Sub B Invoice B-2210.pdf",
+      "Sub B Progress Report Feb.pdf"
+    ]
+  },
+  "approved": true,
+  "generated_at": "2026-12-04T21:54:06",
+  "approved_at": "2026-12-04T21:54:06"
+}

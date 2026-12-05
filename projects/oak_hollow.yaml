@@ -1,0 +1,59 @@
+# Demo project (fictional project, people and numbers; no real companies)
+name: Oak Hollow Alley Resurfacing Design
+folder: ""          # chosen in the app ("Change folder"); remembered per computer
+
+# Starter templates for the first invoice. Later invoices use the previous invoice's files.
+templates:
+  summary_xls: "templates/oak_hollow/Summary Sheet template.xls"
+  progress_docx: "templates/oak_hollow/Progress Report template.docx"
+
+# File naming (N = invoice number, NN = zero-padded)
+names:
+  invoice_folder: "Invoice {N}"
+  final_pdf: "Oak Hollow Alley Resurfacing - Invoice {N}.pdf"
+  summary_xls: "No {N} - {from_short}_thru_{to_short}_Summary Sheet.xls"
+  progress_docx: "Oak Hollow Alley Resurfacing - Progress Report {NN}.docx"
+
+# Billing periods: 4 weeks
+period_days: 28
+
+# ---- Client invoice summary sheet (cells in the Excel template)
+summary:
+  cells:
+    date: O6
+    invoice_no: [K10]
+    period_from: O10
+    period_to: Q10
+  fixed:              # text that is the same on every invoice
+    C10: "Jordan Ellis, P.E."            # Client Project Manager
+  columns:            # per-row columns
+    total_fee: I
+    percent: K
+    earned: M
+    previous: O
+    due: Q
+  parts:              # first row = the firm's own fee (typed in the form); others = subconsultants
+    - {key: prime,   row: 16, label: "Prime Consultant",               short: "Prime",           source: amount}
+    - {key: survey,  row: 18, label: "Subconsultant A (Survey)",       short: "Sub A (Survey)",  source: sub_invoice, inbox: "Sub A - Survey"}
+    - {key: geotech, row: 20, label: "Subconsultant B (Geotechnical)", short: "Sub B (Geotech)", source: sub_invoice, inbox: "Sub B - Geotech"}
+
+# ---- Monthly progress report (Word template)
+progress_report:
+  header:   # table cell (row, col) -> value
+    - {cell: [1, 0], label: "Progress Report Period", value: "{from_mdy}-{to_mdy}"}
+    - {cell: [1, 1], label: "Progress Report No. ", value: "{NN}"}
+    - {cell: [2, 0], label: "Consultant PM", value: "Alex Morgan"}
+    - {cell: [2, 1], label: "Client Project Manager", value: "Jordan Ellis, P.E."}
+    - {cell: [3, 0], label: "Project Name", value: "Oak Hollow Alley Resurfacing Design"}
+    - {cell: [3, 1], label: "Purchase Order Number", value: "PO-58213"}
+    - {cell: [4, 0], label: "Consultant Project Number", value: "NB-24071"}
+    - {cell: [4, 1], label: "Date", value: "{date_mdy4}"}
+  sections:
+    - Project Management
+    - Public Involvement
+    - Roadway & Drainage
+    - Landscape Architecture/Hardscape/Irrigation
+    - Utilities
+    - Signing and Pavement Marking
+    - Environmental
+    - Lighting

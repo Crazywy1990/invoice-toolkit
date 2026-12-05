@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+settings.json
+.DS_Store
+~$*
+# a project's working inbox (draft + uploaded sub PDFs)
+_Next Invoice/
+_Replaced Invoice*/
